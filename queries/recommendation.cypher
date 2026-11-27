@@ -1,0 +1,73 @@
+// Recommendadtions
+// Presenting songs liked by people that like the same musics the user likes
+// Recommendations - Filtragem Colaborativa Simples
+MATCH
+  (u:User {userId: $user_id})-[:LIKED]->
+  (t:Track)<-[:LIKED]-
+  (other:User)-[:LIKED]->
+  (ot:Track)
+WHERE
+  other <> u AND
+  t <> ot AND
+  NOT (u)-[:LIKED|LISTENED]->(ot) AND
+  NOT (duration.between(u.birthDate, date()).years < 18 AND
+    ot.isExplicit = true)
+WITH ot, count(DISTINCT other) AS score, toInteger(ot.durationSec) AS duration
+ORDER BY score DESC, ot.releaseYear DESC, ot.energy DESC
+LIMIT 10
+WITH
+  ot,
+  score,
+  duration / 3600 AS hours,
+  (duration % 3600) / 60 AS minutes,
+  duration % 60 AS secs
+RETURN
+  ot.title AS songs,
+  score,
+  [(ot)<-[:PERFORMED]-(a:Artist) | a.name ] AS artists,
+  CASE
+    WHEN
+      hours > 0
+      THEN
+        toString(hours) +
+        ':' +
+        right('0' + toString(minutes), 2) +
+        ':' +
+        right('0' + toString(secs), 2)
+    ELSE toString(minutes) + ':' + right('0' + toString(secs), 2)
+  END AS time,
+  [(ot)<-[:CONTAINS]-(pl:Playlist) | pl.title ] AS playlists,
+  [(ot)<-[:HAS_TRACK]-(al:Album) | al.title ] AS albuns;
+
+MATCH p=()-[l :LISTENED]->() RETURN p, l LIMIT 25;
+
+// MATCH (n) DETACH DELETE n;
+
+// Recommendations - Filtragem Colaborativa Avançada
+MATCH
+  (u:User { userId: $user_id })-[:LIKED|LISTENED]-> (t: Track) <-[ll :LIKED|LISTENED]- (other: User)-[:LIKED|LISTENED]-> (ot: Track)
+WHERE
+  NOT (duration.between(u.birthDate, date()).years < 18 AND
+    ot.isExplicit = true) AND
+  u <> other AND t <> ot AND
+  NOT (u)-[:LIKED|LISTENED]->(ot)
+WITH ot, toInteger(ot.durationSec) AS duration,
+  sum(CASE WHEN type(ll) = 'LIKED' THEN ll.rating WHEN type(ll) = 'LISTENED' THEN (1 - ll.skipRate) * log(ll.playCount) ELSE 0 END) AS score
+ORDER BY score DESC, ot.releaseYear DESC, ot.energy DESC
+RETURN
+  ot.title AS songs,
+  round(score, 2) AS score,
+  [(ot)<-[:PERFORMED]-(a:Artist) | a.name ] AS artists,
+  CASE
+    WHEN
+      duration / 3600 > 0
+      THEN
+        toString(duration / 3600) +
+        ':' +
+        right('0' + toString((duration % 3600) / 60), 2) +
+        ':' +
+        right('0' + toString(duration % 60), 2)
+    ELSE toString((duration % 3600) / 60) + ':' + right('0' + toString(duration % 60), 2)
+  END AS time,
+  [(ot)<-[:CONTAINS]-(pl:Playlist) | pl.title ] AS playlists,
+  [(ot)<-[:HAS_TRACK]-(al:Album) | al.title ] AS albuns;

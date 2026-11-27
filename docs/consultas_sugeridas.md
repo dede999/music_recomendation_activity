@@ -23,10 +23,10 @@ Roteiro completo de consultas para implementar, testar no Neo4j AuraDB e documen
 
 ## 2. Motor de Recomendação Personalizada
 
-- [ ] **Filtragem Colaborativa Simples**
+- [x] **Filtragem Colaborativa Simples**
   - **Objetivo:** Recomendar faixas curtidas por outros usuários que também curtiram as mesmas músicas que o usuário alvo (excluindo o que ele já ouviu/curtiu).
   - **Envolve:** `(:User)-[:LIKED]->(:Track)<-[:LIKED]-(:User)-[:LIKED]->(:Track)`
-- [ ] **Filtragem Colaborativa Ponderada (Score Real)**
+- [x] **Filtragem Colaborativa Ponderada (Score Real)**
   - **Objetivo:** Ranquear recomendações combinando `playCount`, `rating` (`LIKED`) e penalizando `skipRate` alto (`LISTENED`).
   - **Envolve:** `LISTENED` (`playCount`, `skipRate`), `LIKED` (`rating`)
 - [ ] **Similaridade de Usuários ("Gêmeos Musicais")**
