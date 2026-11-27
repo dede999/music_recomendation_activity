@@ -71,3 +71,15 @@ RETURN
   END AS time,
   [(ot)<-[:CONTAINS]-(pl:Playlist) | pl.title ] AS playlists,
   [(ot)<-[:HAS_TRACK]-(al:Album) | al.title ] AS albuns;
+
+// Musical twins - Recommendations - Filtragem Colaborativa Avançada
+MATCH (u:User { userId: $user_id })-[:LIKED]->(t:Track)<-[:LIKED]-(other:User)
+WHERE other <> u
+WITH u, other, count(DISTINCT t) AS commonTracks
+WITH other, commonTracks,
+     COUNT { (u)-[:LIKED]->(:Track) } AS myTracks,
+     COUNT { (other)-[:LIKED]->(:Track) } AS otherTracks
+WITH other,
+     toFloat(commonTracks) / (myTracks + otherTracks - commonTracks) AS similarity
+ORDER BY similarity DESC
+RETURN other.userId AS userId, other.name AS name, round(similarity * 100, 2) AS similarity;
