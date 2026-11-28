@@ -19,7 +19,7 @@ Com **Grafos (Neo4j)**:
 
 Visualização gerada via `CALL db.schema.visualization()` no Neo4j AuraDB:
 
-![Schema do Grafo](visualisation.png)
+![Schema do Grafo](docs/visualisation.png)
 
 ### Nós (Labels e Propriedades)
 
@@ -109,7 +109,3 @@ Visualização gerada via `CALL db.schema.visualization()` no Neo4j AuraDB:
 - **Ordem de argumentos em `duration.between(birthDate, date())`:** inverter para `(date(), birthDate)` gera duração negativa, fazendo `< 18` bloquear também usuários adultos.
 - **`duration({seconds: ...}).seconds` vs `.secondsOfMinute`:** `.seconds` retorna o total absoluto de segundos; para formatar `m:ss`, o correto é `.secondsOfMinute` (ou `% 60`).
 - **Desvio padrão `0` quando há apenas 1 faixa no gênero:** aplicar um piso mínimo com `apoc.coll.max([min_k, stdev(...)])` evita divisão por zero no cálculo da distância normalizada.
-
-## Schema Picture
-
-![visualization.png](docs/visualisation.png)
