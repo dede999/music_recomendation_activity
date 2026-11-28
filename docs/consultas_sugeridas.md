@@ -32,7 +32,7 @@ Roteiro completo de consultas para implementar, testar no Neo4j AuraDB e documen
 - [x] **Similaridade de Usuários ("Gêmeos Musicais")** (line 76)
   - **Objetivo:** Encontrar os Top 5 usuários com maior sobreposição (Jaccard / contagem em comum) de faixas curtidas e ouvidas, e recomendar o que eles mais escutam.
   - **Envolve:** `(:User)-[:LIKED|LISTENED]->(:Track)`
-- [ ] **Recomendação Baseada em Conteúdo (Áudio + Gênero)**
+- [x] **Recomendação Baseada em Conteúdo (Áudio + Gênero)**
   - **Objetivo:** Calcular a média de `bpm` e `energy` das faixas curtidas pelo usuário e sugerir faixas inéditas no mesmo gênero e faixa de andamento/energia próxima.
   - **Envolve:** `Track.bpm`, `Track.energy`, `IN_GENRE`
 - [ ] **Recomendação Híbrida**

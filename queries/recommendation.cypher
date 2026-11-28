@@ -83,3 +83,19 @@ WITH other,
      toFloat(commonTracks) / (myTracks + otherTracks - commonTracks) AS similarity
 ORDER BY similarity DESC
 RETURN other.userId AS userId, other.name AS name, round(similarity * 100, 2) AS similarity;
+
+// Recommendations based on genre, energy and BPM
+MATCH (u :User { userId: $user_id })-[:LIKED]->(t :Track) -[:IN_GENRE]->(g:Genre)
+WITH u, g, avg(t.bpm) AS avg_bpm, avg(t.energy) AS avg_energy, apoc.coll.max([stdev(t.bpm), 5]) AS sd_bpm, apoc.coll.max([stdev(t.energy), 0.05]) AS sd_energy
+MATCH (ot:Track)-[:IN_GENRE]->(g)
+WHERE NOT (u)-[:LIKED|LISTENED]->(ot) AND
+      NOT (duration.between(u.birthDate, date()).years < 18 AND ot.isExplicit = true) AND
+      abs(ot.bpm - avg_bpm) <= 1.5 * sd_bpm AND
+      abs(ot.energy - avg_energy) <= 1.5 * sd_energy
+WITH ot, g, duration({ seconds: ot.durationSec }) AS track_time,
+    (abs(ot.bpm - avg_bpm)/sd_bpm) + (abs(ot.energy - avg_energy)/sd_energy) AS distance
+ORDER BY distance ASC, ot.releaseYear DESC
+RETURN ot.title AS song, [(ot)<-[:PERFORMED]-(a:Artist) | a.name ] AS artists,
+        g.name AS genre, ot.bpm AS bpm, ot.energy AS energy,
+        toString(track_time.minutes) + ':' + right('0' + toString(track_time.secondsOfMinute), 2) AS duration,
+        apoc.number.format(distance, '0.000') AS distance;
