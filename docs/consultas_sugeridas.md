@@ -35,7 +35,7 @@ Roteiro completo de consultas para implementar, testar no Neo4j AuraDB e documen
 - [x] **Recomendação Baseada em Conteúdo (Áudio + Gênero)**
   - **Objetivo:** Calcular a média de `bpm` e `energy` das faixas curtidas pelo usuário e sugerir faixas inéditas no mesmo gênero e faixa de andamento/energia próxima.
   - **Envolve:** `Track.bpm`, `Track.energy`, `IN_GENRE`
-- [ ] **Recomendação Híbrida**
+- [x] **Recomendação Híbrida**
   - **Objetivo:** Unir sinais de usuários similares + artistas seguidos (`FOLLOWS`) + gêneros favoritos em um único ranking ponderado.
   - **Envolve:** `LIKED`, `LISTENED`, `FOLLOWS`, `PERFORMED`, `IN_GENRE`
 - [ ] **Descoberta por `feat` (Ponte entre Artistas)**

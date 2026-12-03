@@ -99,3 +99,40 @@ RETURN ot.title AS song, [(ot)<-[:PERFORMED]-(a:Artist) | a.name ] AS artists,
         g.name AS genre, ot.bpm AS bpm, ot.energy AS energy,
         toString(track_time.minutes) + ':' + right('0' + toString(track_time.secondsOfMinute), 2) AS duration,
         apoc.number.format(distance, '0.000') AS distance;
+
+// Musical twins - Recommendations - Filtragem Colaborativa Avançada
+MATCH (u: User { userId: $user_id })
+CALL (u) {
+  MATCH (u)-[:LIKED]->(t:Track)<-[:LIKED]-(other:User)
+  WHERE other <> u
+  WITH u, other, count(DISTINCT t) AS commonTracks
+  WITH u, other, commonTracks,
+      COUNT { (u)-[:LIKED]->(:Track) } AS myTracks,
+      COUNT { (other)-[:LIKED]->(:Track) } AS otherTracks
+  WITH other,
+      toFloat(commonTracks) / (myTracks + otherTracks - commonTracks) AS similarity
+  ORDER BY similarity DESC
+  MATCH (other)-[l :LIKED|LISTENED]->(t:Track) <-[:PERFORMED]-(a:Artist)
+  RETURN t AS track,
+    sum(CASE WHEN type(l) = 'LIKED' THEN l.rating WHEN type(l) = 'LISTENED' THEN (1 - l.skipRate) * log(l.playCount) ELSE 0 END) AS score,
+    a.name AS artist_name
+UNION ALL
+  MATCH (u)-[:FOLLOWS]->(a:Artist)-[:PERFORMED]->(t:Track)
+  RETURN t AS track, 5.0 AS score, a.name AS artist_name
+UNION ALL
+  MATCH (u)-[:LIKED]->(t:Track)-[:IN_GENRE]->(g:Genre)
+  WITH u, g,
+      count(DISTINCT t) AS genre_tracks,
+      COUNT { (u)-[:LIKED]->(:Track) } AS total_liked
+  WITH u, g,
+      (toFloat(genre_tracks) / total_liked) * 5 AS genre_score
+  MATCH (a:Artist)-[:PERFORMED]->(rec:Track)-[:IN_GENRE]->(g)
+  RETURN rec as track, genre_score AS score, a.name AS artist_name
+}
+WITH track, sum(score) AS total_score, artist_name, u
+WHERE NOT (u)-[:LIKED|LISTENED]->(track) AND NOT (duration.between(u.birthDate, date()).years < 18 AND track.isExplicit = true)
+ORDER BY total_score DESC, track.releaseYear DESC LIMIT 25
+RETURN track.trackId AS Id, track.title AS song, artist_name AS artist, apoc.number.format(total_score, '0.000') AS total_score;
+
+MATCH (: User)-[l:LISTENED]->(:Track)
+RETURN avg(l.playCount * (1 - l.skipRate)) AS avg_play_count;
