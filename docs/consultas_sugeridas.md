@@ -41,7 +41,7 @@ Roteiro completo de consultas para implementar, testar no Neo4j AuraDB e documen
 - [x] **Descoberta por `feat` (Ponte entre Artistas)**
   - **Objetivo:** A partir de artistas que o usuário segue ou ouve muito, recomendar faixas de artistas parceiros que participaram via `PERFORMED {role: 'feat'}`.
   - **Envolve:** `FOLLOWS`, `PERFORMED {role}`
-- [ ] **Recomendação via Playlists Públicas**
+- [x] **Recomendação via Playlists Públicas** (line 157)
   - **Objetivo:** Encontrar playlists públicas (`isPublic = true`) que contenham várias músicas curtidas pelo usuário e sugerir as demais faixas dessas playlists.
   - **Envolve:** `Playlist.isPublic`, `CONTAINS`, `LIKED`
 - [ ] **Recomendação de Novos Artistas (`FOLLOWS`)**

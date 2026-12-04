@@ -152,3 +152,14 @@ WHERE NOT (u)-[:LIKED|LISTENED]->(rec) AND NOT (duration.between(u.birthDate, da
 WITH rec, a, duration({ seconds: rec.durationSec }) AS track_time
 RETURN rec.title AS song, [(rec)<-[:PERFORMED]-(main:Artist) | main.name ] AS artists, 
        toString(track_time.minutes) + ':' + right('0' + toString(track_time.secondsOfMinute), 2) AS duration;
+
+// Music recomendations based on the user's favorite playlists
+MATCH (u: User { userId: $user_id })-[:LIKED]->(t:Track)<-[:CONTAINS]-(p :Playlist { isPublic: true })
+WITH u, p, count(DISTINCT t) AS commonTracks
+MATCH (p)-[:CONTAINS]->(rec:Track)
+WHERE NOT (u)-[:LIKED|LISTENED]->(rec)
+      AND NOT (duration.between(u.birthDate, date()).years < 18 AND rec.isExplicit = true)
+WITH rec, p, commonTracks, duration({ seconds: rec.durationSec }) AS track_time
+ORDER BY commonTracks DESC, rec.releaseYear DESC
+RETURN rec.title AS song, [(rec)<-[:PERFORMED]-(a:Artist) | a.name ] AS artists, p.title AS playlist, commonTracks AS common_tracks,
+       toString(track_time.minutes) + ':' + right('0' + toString(track_time.secondsOfMinute), 2) AS duration;
