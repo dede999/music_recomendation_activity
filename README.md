@@ -39,6 +39,7 @@ Visualização gerada via `CALL db.schema.visualization()` no Neo4j AuraDB:
 - `(:User)-[:FOLLOWS {since}]->(:Artist)`
 - `(:User)-[:CREATED]->(:Playlist)`
 - `(:User)-[:FOLLOWS_PLAYLIST {since}]->(:Playlist)`
+- `(:User)-[:SIMILAR_TO {similarity, updatedAt}]->(:User)` *(auto-relacionamento materializado via similaridade de Jaccard para reuso nas consultas)*
 - `(:Playlist)-[:CONTAINS {position, addedAt}]->(:Track)`
 - `(:Artist)-[:PERFORMED {role}]->(:Track)` (`main` ou `feat`)
 - `(:Artist)-[:RELEASED]->(:Album)`
