@@ -82,6 +82,8 @@ WITH other, commonTracks,
 WITH other,
      toFloat(commonTracks) / (myTracks + otherTracks - commonTracks) AS similarity
 ORDER BY similarity DESC
+MERGE (u)-[r:SIMILAR_TO]-(other)
+      SET r.similarity = similarity, r.updatedAt = datetime()
 RETURN other.userId AS userId, other.name AS name, round(similarity * 100, 2) AS similarity;
 
 // Recommendations based on genre, energy and BPM
@@ -163,3 +165,27 @@ WITH rec, p, commonTracks, duration({ seconds: rec.durationSec }) AS track_time
 ORDER BY commonTracks DESC, rec.releaseYear DESC
 RETURN rec.title AS song, [(rec)<-[:PERFORMED]-(a:Artist) | a.name ] AS artists, p.title AS playlist, commonTracks AS common_tracks,
        toString(track_time.minutes) + ':' + right('0' + toString(track_time.secondsOfMinute), 2) AS duration;
+
+// Artist recommendations based on the user's liked, listened songs and twins followed artists
+MATCH (u: User { userId: $user_id })
+CALL (u) {
+  MATCH (u)-[l :LIKED]->(t:Track)<-[:PERFORMED]-(a:Artist)
+  WITH u, a, sum(l.rating) AS score
+  ORDER BY score DESC
+  RETURN a AS artist, score
+UNION ALL
+  MATCH (u)-[l :LISTENED]->(t:Track)<-[:PERFORMED]-(a:Artist)
+  WITH u, a, sum((1 - l.skipRate) * log(l.playCount)) AS score
+  ORDER BY score DESC
+  RETURN a AS artist, score
+UNION ALL
+  MATCH (u)-[:SIMILAR_TO]->(twin:User)-[:FOLLOWS]->(a:Artist)
+  WITH u, a, sum(twin.similarity) AS score
+  ORDER BY score DESC
+  RETURN a AS artist, score
+}
+WITH artist, sum(score) AS total_score, u
+WHERE NOT (u)-[:FOLLOWS]->(artist)
+RETURN artist.artistId AS Id, artist.name AS artist, apoc.number.format(total_score, '0.000') AS score
+ORDER BY total_score DESC LIMIT 25;
+

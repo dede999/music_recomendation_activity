@@ -44,7 +44,7 @@ Roteiro completo de consultas para implementar, testar no Neo4j AuraDB e documen
 - [x] **Recomendação via Playlists Públicas** (line 157)
   - **Objetivo:** Encontrar playlists públicas (`isPublic = true`) que contenham várias músicas curtidas pelo usuário e sugerir as demais faixas dessas playlists.
   - **Envolve:** `Playlist.isPublic`, `CONTAINS`, `LIKED`
-- [ ] **Recomendação de Novos Artistas (`FOLLOWS`)**
+- [x] **Recomendação de Novos Artistas (`FOLLOWS`)** (line 170)
   - **Objetivo:** Sugerir artistas que o usuário ainda não segue, mas cujas faixas aparecem no seu histórico ou no de usuários parecidos.
   - **Envolve:** `FOLLOWS`, `PERFORMED`, `LISTENED`, `LIKED`
 - [ ] **Recomendação de Álbuns Completos**
