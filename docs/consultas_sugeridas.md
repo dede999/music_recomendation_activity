@@ -38,7 +38,7 @@ Roteiro completo de consultas para implementar, testar no Neo4j AuraDB e documen
 - [x] **Recomendação Híbrida**
   - **Objetivo:** Unir sinais de usuários similares + artistas seguidos (`FOLLOWS`) + gêneros favoritos em um único ranking ponderado.
   - **Envolve:** `LIKED`, `LISTENED`, `FOLLOWS`, `PERFORMED`, `IN_GENRE`
-- [ ] **Descoberta por `feat` (Ponte entre Artistas)**
+- [x] **Descoberta por `feat` (Ponte entre Artistas)**
   - **Objetivo:** A partir de artistas que o usuário segue ou ouve muito, recomendar faixas de artistas parceiros que participaram via `PERFORMED {role: 'feat'}`.
   - **Envolve:** `FOLLOWS`, `PERFORMED {role}`
 - [ ] **Recomendação via Playlists Públicas**

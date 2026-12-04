@@ -134,5 +134,21 @@ WHERE NOT (u)-[:LIKED|LISTENED]->(track) AND NOT (duration.between(u.birthDate, 
 ORDER BY total_score DESC, track.releaseYear DESC LIMIT 25
 RETURN track.trackId AS Id, track.title AS song, artist_name AS artist, apoc.number.format(total_score, '0.000') AS total_score;
 
-MATCH (: User)-[l:LISTENED]->(:Track)
-RETURN avg(l.playCount * (1 - l.skipRate)) AS avg_play_count;
+// Music recomendations based on the user's favorite artists feated performances
+MATCH (u: User { userId: $user_id })
+CALL (u) {
+  MATCH (u)-[:LIKED]->(t:Track)<-[:PERFORMED]-(a:Artist)
+  WITH u, a, count(DISTINCT t) AS liked_tracks
+  ORDER BY liked_tracks DESC
+  LIMIT 25
+  RETURN a
+UNION ALL
+  MATCH (u)-[:FOLLOWS]->(a:Artist)
+  RETURN a
+}
+WITH DISTINCT u, a
+MATCH (a)-[:PERFORMED { role: 'feat' }]->(rec:Track)
+WHERE NOT (u)-[:LIKED|LISTENED]->(rec) AND NOT (duration.between(u.birthDate, date()).years < 18 AND rec.isExplicit = true)
+WITH rec, a, duration({ seconds: rec.durationSec }) AS track_time
+RETURN rec.title AS song, [(rec)<-[:PERFORMED]-(main:Artist) | main.name ] AS artists, 
+       toString(track_time.minutes) + ':' + right('0' + toString(track_time.secondsOfMinute), 2) AS duration;
