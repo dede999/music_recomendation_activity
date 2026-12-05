@@ -47,7 +47,7 @@ Roteiro completo de consultas para implementar, testar no Neo4j AuraDB e documen
 - [x] **Recomendação de Novos Artistas (`FOLLOWS`)** (line 170)
   - **Objetivo:** Sugerir artistas que o usuário ainda não segue, mas cujas faixas aparecem no seu histórico ou no de usuários parecidos.
   - **Envolve:** `FOLLOWS`, `PERFORMED`, `LISTENED`, `LIKED`
-- [ ] **Recomendação de Álbuns Completos**
+- [x] **Recomendação de Álbuns Completos**
   - **Objetivo:** Identificar álbuns onde o usuário já curtiu 1 ou 2 faixas e sugerir o álbum completo para ele explorar as outras faixas.
   - **Envolve:** `Album`, `HAS_TRACK`, `LIKED`, `LISTENED`
 

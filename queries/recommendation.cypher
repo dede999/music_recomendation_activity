@@ -189,3 +189,13 @@ WHERE NOT (u)-[:FOLLOWS]->(artist)
 RETURN artist.artistId AS Id, artist.name AS artist, apoc.number.format(total_score, '0.000') AS score
 ORDER BY total_score DESC LIMIT 25;
 
+// Music recommendations based on the user's liked albums
+MATCH (rand_u: User) WITH rand_u ORDER BY rand() LIMIT 1
+MATCH (u: User { userId: rand_u.userId })-[:LIKED]->(t:Track)<-[:HAS_TRACK]-(a:Album)
+WITH u, count(DISTINCT t) as liked_tracks, a
+WHERE liked_tracks > 0 AND liked_tracks <= 2
+WITH u, a, liked_tracks
+MATCH (a)-[:HAS_TRACK]->(t:Track)
+WHERE NOT (u)-[:LIKED|LISTENED]->(t) AND NOT (duration.between(u.birthDate, date()).years < 18 AND t.isExplicit = true)
+RETURN t.title, a.title, [(t)<-[:PERFORMED]-(ar:Artist) | ar.name ] AS artists, toString(duration({ seconds: t.durationSec }).minutes) + ':' + right('0' + toString(duration({ seconds: t.durationSec }).secondsOfMinute), 2) AS duration
+ORDER BY liked_tracks DESC, a.releaseYear DESC, t.releaseYear DESC
